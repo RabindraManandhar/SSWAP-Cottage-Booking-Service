@@ -1,0 +1,9 @@
+services:
+  cottage-booking:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: cottage-booking
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

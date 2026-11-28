@@ -1,0 +1,8 @@
+services:
+  cottage-booking:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: cottage-booking-sswap
+    ports:
+      - "8080:8080"
