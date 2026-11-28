@@ -37,11 +37,14 @@ public class RdgServlet extends HttpServlet {
     private static final String BOOKING_NS = "http://localhost:8080/cottage-booking-sswap/onto/booking.owl#";
     private static final String SSWAP_NS = "http://sswapmeet.sswap.info/sswap/";
 
+    // RDF resources
     private static final Resource BOOKING_REQUEST = ResourceFactory.createResource(BOOKING_NS + "BookingRequest");
     private static final Resource BOOKING_SUGGESTION = ResourceFactory.createResource(BOOKING_NS + "BookingSuggestion");
     private static final Resource SSWAP_SUBJECT = ResourceFactory.createResource(SSWAP_NS + "Subject");
     private static final Resource SSWAP_OBJECT = ResourceFactory.createResource(SSWAP_NS + "Object");
 
+    // RDF properties
+    // Input properties
     private static final Property BOOKER_NAME = property("bookerName");
     private static final Property REQUIRED_PLACES = property("requiredPlaces");
     private static final Property REQUIRED_BEDROOMS = property("requiredBedrooms");
@@ -52,6 +55,7 @@ public class RdgServlet extends HttpServlet {
     private static final Property STARTING_DAY = property("startingDay");
     private static final Property MAX_START_SHIFT = property("maxStartShift");
 
+    // Output properties
     private static final Property BOOKING_NUMBER = property("bookingNumber");
     private static final Property COTTAGE_ADDRESS = property("cottageAddress");
     private static final Property COTTAGE_IMAGE = property("cottageImage");
@@ -66,7 +70,10 @@ public class RdgServlet extends HttpServlet {
 
     private static final Property SSWAP_MAPS_TO = ResourceFactory.createProperty(SSWAP_NS, "mapsTo");
 
-    private byte[] descriptionXml;
+    // Servlet variables
+    private byte[] descriptionXml; // byte[] because the RDF description is loaded and serialized during
+                                   // initialization. It can then be returned directly for every GET request
+                                   // without repeatedly parsing and converting the Turtle file.
     private CottageSearchEngine searchEngine;
 
     @Override
@@ -83,7 +90,7 @@ public class RdgServlet extends HttpServlet {
             descriptionXml = output.toByteArray();
             rdg.close();
 
-            // The Task 6 cottage dataset is bundled in this WAR.
+            // Initialize the cottage search engine
             searchEngine = new CottageSearchEngine();
         } catch (IOException | RuntimeException e) {
             throw new ServletException("Cannot initialise the SSWAP Cottage Booking service", e);
@@ -131,11 +138,12 @@ public class RdgServlet extends HttpServlet {
             writeError(response, HttpServletResponse.SC_UNSUPPORTED_MEDIA_TYPE, e.getMessage());
         } catch (RuntimeException e) {
             log("SSWAP Post failed", e);
-            writeError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "The cottage Booking Service could not process the request.");
+            writeError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                    "The cottage Booking Service could not process the request.");
         }
     }
 
-    @Override 
+    @Override
     public void destroy() {
         if (searchEngine != null) {
             searchEngine.close();
@@ -302,6 +310,7 @@ public class RdgServlet extends HttpServlet {
 
     private static class UnsupportedRdfMediaTypeException extends RuntimeException {
         private static final long serialVersionUID = 1L;
+
         UnsupportedRdfMediaTypeException(String message) {
             super(message);
         }
