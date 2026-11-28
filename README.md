@@ -1,29 +1,38 @@
 # Cottage Booking & SSWAP Service
 
-A combined deployment of two Java web applications using **Docker, Docker Compose, Apache Tomcat 11, and Java 25**.
+A Java / Maven application suite containing three web applications that are built as WAR files and deployed together in one Apache Tomcat 11 container:
 
-The project consists of two independent Maven applications deployed on a single Apache Tomcat instance.
+1. Cottage Booking – the original cottage-search application.
+2. Cottage Booking SSWAP – exposes the cottage-search functionality as an SSWAP semantic web service.
+3. Cottage Booking Mediator – provides the mediator application for submitting requests to a remote service and viewing its response.
+
+The Docker setup uses a multi-stage Dockerfile. Each Maven project is built independently, the three WAR files are exported to their respective local target/ directories, and the same WAR files are deployed to Tomcat.
 
 ## 1. Project Structure
 
 ```text
-CottageBookingService/
+.
+├── README.md
+├── Dockerfile
+├── docker-compose.yml
+├── build.sh
 │
 ├── cottage-booking/
 │   ├── pom.xml
-│   └── src/
+│   ├── src/
+│   └── target/                  # Generated cottage-booking.war
 │
 ├── cottage-booking-sswap/
 │   ├── pom.xml
-│   └── src/
+│   ├── src/
+│   └── target/                  # Generated cottage-booking-sswap.war
 │
-├── docker/
-│   ├── Dockerfile
-│   └── docker-compose.yaml
-│
-├── .gitignore
-└── README.md
+└── cottage-booking-mediator/
+    ├── pom.xml
+    ├── src/
+    └── target/                  # Generated cottage-booking-mediator.war
 ```
+The target/ directories are Maven build output directories. They do not need to be committed to Git; Maven/Docker generates the WAR files there.
 
 ## 2. Technologies
 
@@ -42,25 +51,25 @@ CottageBookingService/
 Both applications are built independently using Maven and deployed into the same Tomcat container.
 
 ```text
-                  Docker Compose
-                        |
-                        |
-                Cottage Booking
-                   Container
-                        |
-                 Apache Tomcat 11
-                     Port 8080
-                        |
-             +----------+----------+
-             |                     |
-             |                     |
-       Cottage Booking        SSWAP Service
-             |                     |
-      cottage-booking.war   cottage-booking-sswap.war
-             |                     |
-             +----------+----------+
-                        |
-                 Host Port 8080
+                    Docker Compose
+                          |
+                          |
+                  Cottage Booking
+                      Container
+                          |
+                  Apache Tomcat 11
+                      Port 8080
+                          |
+    +----------+------------+-----------------------------+
+    |                       |                             |
+    |                       |                             |
+Cottage Booking        SSWAP Service                    Mediator
+    |                       |                             |
+cottage-booking.war   cottage-booking-sswap.war  cottage-booking-mediator.war  
+    |                       |                             |
+    +-----------------------+-----------------------------+
+                            |
+                    Host Port 8080
 ```
 
 ## 4. Prerequisites
@@ -79,76 +88,14 @@ docker compose version
 
 Java and Maven do not need to be installed locally because the Dockerfile uses Maven and JDK 25 to build both applications.
 
-## 5. Docker Configuration
-
-### Dockerfile
-
-The Dockerfile builds both Maven projects independently and deploys their WAR files into one Tomcat 11 container.
-
-```dockerfile
-# Stage 1: Build Cottage Booking application
-FROM maven:3.9-eclipse-temurin-25 AS build-booking
-
-WORKDIR /workspace
-
-COPY cottage-booking/pom.xml ./
-COPY cottage-booking/src ./src
-
-RUN mvn -B -ntp clean package
-
-
-# Stage 2: Build Cottage Booking SSWAP application
-FROM maven:3.9-eclipse-temurin-25 AS build-sswap
-
-WORKDIR /workspace
-
-COPY cottage-booking-sswap/pom.xml ./
-COPY cottage-booking-sswap/src ./src
-
-RUN mvn -B -ntp clean package
-
-
-# Stage 3: Deploy both applications on Tomcat 11
-FROM tomcat:11.0-jdk25-temurin
-
-COPY --from=build-booking \
-    /workspace/target/cottage-booking.war \
-    /usr/local/tomcat/webapps/cottage-booking.war
-
-COPY --from=build-sswap \
-    /workspace/target/cottage-booking-sswap.war \
-    /usr/local/tomcat/webapps/cottage-booking-sswap.war
-
-EXPOSE 8080
-
-CMD ["catalina.sh", "run"]
-```
-
-### docker-compose.yaml
-
-```yaml
-services:
-  cottage-booking:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
-
-    container_name: cottage-booking
-
-    ports:
-      - "8080:8080"
-
-    restart: unless-stopped
-```
-
-## 6. Build and Run the Applications
+## 5. Build and Run the Applications
 
 Open a terminal in the project root directory (`CottageBookingService`).
 
 ### Build Docker image and start Tomcat
 
 ```bash
-docker compose -f docker/docker-compose.yaml up --build -d
+./build.sh
 ```
 
 This command:
@@ -185,37 +132,6 @@ Both applications are accessible through the same port, using different context 
 
 **Note:** Individual servlet endpoints may require additional paths after these application context paths.
 
-## 8. Docker Management Commands
-
-### Stop the applications
-
-```bash
-docker compose -f docker/docker-compose.yaml down
-```
-
-### Restart the applications
-
-```bash
-docker compose -f docker/docker-compose.yaml restart
-```
-
-### Rebuild after modifying source code
-
-```bash
-docker compose -f docker/docker-compose.yaml up --build -d
-```
-
-### View application logs
-
-```bash
-docker compose -f docker/docker-compose.yaml logs -f
-```
-
-### Stop and remove the container
-
-```bash
-docker compose -f docker/docker-compose.yaml down
-```
 
 ## 9. Important Notes
 

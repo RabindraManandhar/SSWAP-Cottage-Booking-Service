@@ -29,7 +29,7 @@ This step implements the SSWAP RDG/RIG/RRG exchange.
 
 ## 1.4 Requirements
 
-- Java Development Kit (JDK) 25
+- Java Development Kit (JDK) 21
 - Apache Maven
 - Apache Tomcat 10.1 (Jakarta Servlet 6.0)
 - Apache Jena
