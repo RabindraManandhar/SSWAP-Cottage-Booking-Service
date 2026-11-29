@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Search cottage booking suggestions through an SSWAP Mediator service.">
+    <title>Cottage Booking — Mediator</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/app.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="./" aria-label="Cottage Booking home">
+                <span class="brand-mark" aria-hidden="true">⌂</span>
+                <span>Cottage Booking</span>
+            </a>
+            <span class="header-note">SSWAP Mediator</span>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="intro" aria-labelledby="page-title">
+            <p class="eyebrow">Find a place to unwind</p>
+            <h1 id="page-title">Find your cottage stay</h1>
+            <p class="intro-copy">Enter your booking requirements. The Mediator will contact the SSWAP service, request its description, submit your booking request, and show the suggestions it returns.</p>
+        </section>
+
+        <section class="panel search-panel" aria-labelledby="search-title">
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">Your requirements</p>
+                    <h2 id="search-title">Booking search</h2>
+                </div>
+                <span class="step-label">9 booking inputs</span>
+            </div>
+
+            <form id="search-form" action="api/search" method="post" accept-charset="UTF-8">
+                <div class="form-grid">
+                    <div class="field field-wide">
+                        <label for="serviceUrl">Remote SSWAP service URL</label>
+                        <input id="serviceUrl" name="serviceUrl" type="url"
+                               value="http://localhost:8080/cottage-booking-sswap/CottageBookingService"
+                               placeholder="http://host:port/application/CottageBookingService" required>
+                        <small>The Mediator server uses this endpoint for the RDG GET and RIG POST requests.</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="bookerName">Booker name</label>
+                        <input id="bookerName" name="bookerName" type="text" value="Yasmin Ebrahimi"
+                               autocomplete="name" maxlength="200" required>
+                    </div>
+                    <div class="field">
+                        <label for="requiredCity">Nearest city</label>
+                        <input id="requiredCity" name="requiredCity" type="text" value="Savonlinna"
+                               maxlength="120" required>
+                    </div>
+                    <div class="field">
+                        <label for="requiredPlaces">Required places (people)</label>
+                        <input id="requiredPlaces" name="requiredPlaces" type="number" min="1" step="1" value="4" required>
+                    </div>
+                    <div class="field">
+                        <label for="requiredBedrooms">Required bedrooms</label>
+                        <input id="requiredBedrooms" name="requiredBedrooms" type="number" min="1" step="1" value="2" required>
+                    </div>
+                    <div class="field">
+                        <label for="maxDistanceFromLake">Maximum distance from lake (metres)</label>
+                        <input id="maxDistanceFromLake" name="maxDistanceFromLake" type="number" min="0" step="1" value="50" required>
+                    </div>
+                    <div class="field">
+                        <label for="maxDistanceToCity">Maximum distance to city (km)</label>
+                        <input id="maxDistanceToCity" name="maxDistanceToCity" type="number" min="0" step="1" value="10" required>
+                    </div>
+                    <div class="field">
+                        <label for="requiredDays">Required days</label>
+                        <input id="requiredDays" name="requiredDays" type="number" min="1" max="365" step="1" value="3" required>
+                    </div>
+                    <div class="field">
+                        <label for="startingDay">Preferred starting day</label>
+                        <input id="startingDay" name="startingDay" type="text" inputmode="numeric"
+                               pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}" value="15.12.2026"
+                               placeholder="dd.mm.yyyy" aria-describedby="date-help" required>
+                        <small id="date-help">Use the format dd.mm.yyyy, for example 15.12.2026.</small>
+                    </div>
+                    <div class="field">
+                        <label for="maxStartShift">Maximum start-date shift (± days)</label>
+                        <input id="maxStartShift" name="maxStartShift" type="number" min="0" max="365" step="1" value="1" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="button button-secondary" type="reset" id="reset-button">Reset values</button>
+                    <button class="button button-primary" type="submit" id="search-button">
+                        <span class="button-label">Search cottages</span>
+                        <span class="button-arrow" aria-hidden="true">→</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <div id="status-message" class="status-message" role="status" aria-live="polite" hidden></div>
+
+        <section id="results-section" class="results-section" aria-labelledby="results-title" hidden>
+            <div class="results-heading">
+                <div>
+                    <p class="eyebrow">SSWAP response</p>
+                    <h2 id="results-title">Booking suggestions</h2>
+                </div>
+                <span id="result-count" class="result-count"></span>
+            </div>
+            <p id="result-summary" class="result-summary"></p>
+            <div id="suggestions-list" class="suggestions-grid"></div>
+        </section>
+
+        <footer class="page-footer">
+            <p>Cottage Booking Mediator · TIES-4520</p>
+            <p>The Mediator coordinates the SSWAP exchange; cottage matching is performed by the remote service.</p>
+        </footer>
+    </main>
+</body>
+</html>

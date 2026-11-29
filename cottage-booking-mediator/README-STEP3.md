@@ -42,14 +42,6 @@ From the project directory, run:
 mvn clean package
 ```
 
-In Eclipse, use **Run As → Maven build…** and enter `clean package` as the goals.
-
-The WAR is created at:
-
-```text
-target/cottage-booking-mediator.war
-```
-
 ### Deploy to Tomcat
 
 Deploy the WAR to the same Tomcat 11.0 instance as the SSWAP service. Keep the context path:
