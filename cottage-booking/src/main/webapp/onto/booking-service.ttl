@@ -1,5 +1,5 @@
 @prefix cot: <http://localhost:8080/cottage-booking/onto/cottage.owl#> .
-@prefix : <http://localhost:8080/cottage-booking/onto/booking-service.owl#> .
+@prefix : <http://localhost:8080/cottage-booking/onto/booking-service.ttl#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
@@ -11,7 +11,7 @@
 # Lake distance in metres and City distance in kilometres.
 # bookingEnd = bookingStart + numberOfDays -1.
 
-<http://localhost:8080/cottage-booking/onto/booking-service.owl> a owl:Ontology ;
+<http://localhost:8080/cottage-booking/onto/booking-service.ttl> a owl:Ontology ;
     owl:imports <http://localhost:8080/cottage-booking/onto/cottage.owl> ;
     rdfs:label "SSWAP Cottage Booking search service ontology"@en ;
     rdfs:comment "Messages used by the semantic search endpoint; suggestions are proposals, not confirmed reservations."@en .
