@@ -129,6 +129,7 @@ Both applications are accessible through the same port, using different context 
 |---|---|
 | Cottage Booking | http://localhost:8080/cottage-booking/ |
 | Cottage Booking SSWAP | http://localhost:8080/cottage-booking-sswap/ |
+| Cottage Booking Mediator | http://localhost:8080/cottage-booking-mediator/ |
 
 **Note:** Individual servlet endpoints may require additional paths after these application context paths.
 
